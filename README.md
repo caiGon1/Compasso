@@ -6,6 +6,10 @@ Aplicação React baseada nos 19 requisitos funcionais do PDF e do JSON fornecid
 
 Consulte o [documento de levantamento de requisitos](https://docs.google.com/document/d/1-IKmgAONLb5qjMNZ2_39N0X5po1dSi6Qon2HYa0yiZg/edit?usp=sharing) do projeto.
 
+## Casos de testes
+
+Consulte o [documento de caso de testes](https://docs.google.com/document/d/1YEQ2UUK_ZFWOifbmrgncmKLSfdPOwRqyhepAKdbEH2w/edit?usp=sharing) do projeto.
+
 ## Executar
 
 Requer Node.js 24 ou superior.
