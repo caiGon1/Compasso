@@ -33,3 +33,10 @@ test('falha ao decodificar dispara erro acessível e permite tentar novamente',a
  vi.spyOn(console,'error').mockImplementation(()=>{});const listener=vi.fn();window.addEventListener('compasso-audio-error',listener);ac.decodeAudioData.mockRejectedValueOnce(new Error('decode failed'));await audio.playNote(261.63);expect(listener).toHaveBeenCalledOnce();expect(listener.mock.calls[0][0].detail).toContain('Não foi possível');expect(ac.sources).toHaveLength(0);
  await audio.playNote(261.63);expect(ac.decodeAudioData).toHaveBeenCalledTimes(2);expect(ac.sources).toHaveLength(1);
 });
+test('DEF-05: chimbal recebe ganho extra para não sumir ao lado de bumbo e caixa',async()=>{
+ for(const name of ['Bumbo','Caixa','Chimbal'])await audio.playDrum(name);
+ const peaks=ac.gains.slice(-3).map(g=>g.gain.linearRampToValueAtTime.mock.calls[0][0]);
+ expect(peaks[0]).toBeCloseTo(.85);expect(peaks[1]).toBeCloseTo(.85);expect(peaks[2]).toBeCloseTo(.85*5.5);
+ expect(audio.drumKit.Chimbal).toEqual({key:'Gb2',gain:5.5});
+ await audio.playDrum('Inexistente');expect(ac.sources).toHaveLength(3);
+});
