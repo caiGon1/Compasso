@@ -13,9 +13,9 @@ async function buffer(instrument,key){
 }
 const names=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 export function sampleKey(frequency){const midi=Math.round(69+12*Math.log2(frequency/440));return names[(midi%12+12)%12]+(Math.floor(midi/12)-1)}
-function voice(audioBuffer,time,duration,instrument){
+function voice(audioBuffer,time,duration,instrument,level=1){
  const ac=context(),source=ac.createBufferSource(),gain=ac.createGain();source.buffer=audioBuffer;
- const length=Math.min(audioBuffer.duration,duration+(instrument==='guitar'?.5:.35)),volume=instrument==='drums'?.85:.7;
+ const length=Math.min(audioBuffer.duration,duration+(instrument==='guitar'?.5:.35)),volume=(instrument==='drums'?.85:.7)*level;
  gain.gain.setValueAtTime(0,time);gain.gain.linearRampToValueAtTime(volume,time+.004);
  gain.gain.setValueAtTime(volume,time+Math.max(.005,length-.12));gain.gain.linearRampToValueAtTime(0,time+length);
  source.connect(gain);gain.connect(master);const item={source,gain};voices.add(item);source.onended=()=>{voices.delete(item);source.disconnect();gain.disconnect()};source.start(time);source.stop(time+length+.02);
@@ -26,7 +26,9 @@ export function playNote(frequency=440,duration=1.4,delay=0,instrument='piano'){
  const ac=context(),version=generation;const resume=ac.resume();
  return Promise.all([resume,buffer(instrument,sampleKey(frequency))]).then(([,b])=>{if(version===generation)voice(b,ac.currentTime+.015+delay,duration,instrument)}).catch(report);
 }
-export function playDrum(name){const key={Bumbo:'C2',Caixa:'D2',Chimbal:'Gb2'}[name];const ac=context(),version=generation;return Promise.all([ac.resume(),buffer('drums',key)]).then(([,b])=>{if(version===generation)voice(b,ac.currentTime+.008,b.duration,'drums')}).catch(report)}
+// The FluidR3 hi-hat sample is much quieter than the snare; ×5.5 (+14.8 dB) leaves it ~6 dB below the snare at the output.
+export const drumKit={Bumbo:{key:'C2',gain:1},Caixa:{key:'D2',gain:1},Chimbal:{key:'Gb2',gain:5.5}};
+export function playDrum(name){const{key,gain=1}=drumKit[name]||{};const ac=context(),version=generation;return Promise.all([ac.resume(),buffer('drums',key)]).then(([,b])=>{if(version===generation)voice(b,ac.currentTime+.008,b.duration,'drums',gain)}).catch(report)}
 // A short synthesized click is intentionally reserved for the metronome.
 export function tone(frequency=800,duration=.06,delay=0){const ac=context();ac.resume().catch(report);const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.frequency.value=frequency;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(master);o.start(t);o.stop(t+duration+.01);o.onended=()=>{o.disconnect();g.disconnect()}}
 export const notes=[['Dó',261.63,'a'],['Ré',293.66,'s'],['Mi',329.63,'d'],['Fá',349.23,'f'],['Sol',392,'g'],['Lá',440,'h'],['Si',493.88,'j'],['Dó',523.25,'k']];

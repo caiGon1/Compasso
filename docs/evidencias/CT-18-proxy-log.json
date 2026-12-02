@@ -1,0 +1,9 @@
+[
+ {
+  "quando": "2026-12-01T03:00:12.890Z",
+  "url": "/api/complete",
+  "statusDoServidor": 200,
+  "corpoDoServidor": "{\"user\":{\"name\":\"Offline DevTools\",\"email\":\"ct18@compasso.test\",\"age\":\"adult\",\"instrument\":\"drums\"},\"progress\":[{\"lesson_id\":\"notes\",\"score\":100,\"xp\":50,\"completed_at\":\"2026-12-01T02:36:11.938Z\"},{\"lesson_id\":\"pulse\",\"score\":100,\"xp\":50,\"completed_at\":\"2026-12-01T02:54:48.843Z\"},{\"lesson_id\":\"clef\",\"score\":100,\"xp\":50,\"completed_at\":\"2026-12-01T03:00:12.884Z\"}]}",
+  "acao": "resposta descartada; conexão com o navegador destruída"
+ }
+]
